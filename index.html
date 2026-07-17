@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Shred Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shred Coach">
+<meta name="theme-color" content="#0d1117">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#0d1117; --card:#161b22; --card2:#1c2330; --border:#2b3442;
+  --text:#e6edf3; --dim:#8b98a9; --accent:#3fb950; --accent2:#58a6ff;
+  --warn:#d29922; --red:#f85149; --green:#3fb950; --yellow:#d29922;
+  --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif;
+  font-size:16px; -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+header{position:sticky; top:0; z-index:10; background:rgba(13,17,23,.92);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;}
+header h1{font-size:18px; margin:0; font-weight:700; letter-spacing:.3px;}
+header .date{font-size:13px; color:var(--dim);}
+main{padding:14px 14px 20px; max-width:560px; margin:0 auto;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:14px;}
+.card h2{font-size:15px; margin:0 0 10px; color:var(--dim); text-transform:uppercase;
+  letter-spacing:.8px; font-weight:600;}
+.card h2 .chip{float:right; text-transform:none; letter-spacing:0;}
+label{display:block; font-size:13px; color:var(--dim); margin:10px 0 4px;}
+input,textarea,select{width:100%; background:var(--card2); color:var(--text);
+  border:1px solid var(--border); border-radius:10px; padding:11px 12px; font-size:16px;
+  font-family:inherit; outline:none;}
+input:focus,textarea:focus{border-color:var(--accent2);}
+textarea{resize:none; min-height:60px;}
+button{background:var(--accent); color:#04120a; border:none; border-radius:10px;
+  padding:12px 16px; font-size:15px; font-weight:700; width:100%; margin-top:12px;
+  font-family:inherit; cursor:pointer;}
+button.secondary{background:var(--card2); color:var(--text); border:1px solid var(--border); font-weight:600;}
+button.small{width:auto; padding:7px 12px; font-size:13px; margin-top:0;}
+button.danger{background:transparent; color:var(--red); border:1px solid var(--border);}
+button:active{opacity:.75;}
+.row{display:flex; gap:10px;}
+.row > *{flex:1; min-width:0;}
+.chip{display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700;}
+.chip.green{background:rgba(63,185,80,.15); color:var(--green);}
+.chip.yellow{background:rgba(210,153,34,.15); color:var(--yellow);}
+.chip.red{background:rgba(248,81,73,.15); color:var(--red);}
+.chip.blue{background:rgba(88,166,255,.15); color:var(--accent2);}
+.big{font-size:30px; font-weight:800; letter-spacing:-.5px;}
+.sub{font-size:13px; color:var(--dim);}
+.bar{height:10px; background:var(--card2); border-radius:6px; overflow:hidden; margin:6px 0 2px;}
+.bar > i{display:block; height:100%; border-radius:6px; background:var(--accent2); transition:width .4s;}
+.bar > i.p{background:var(--accent);}
+.bar > i.over{background:var(--warn);}
+.coach{font-size:15px; line-height:1.55; white-space:pre-wrap;}
+.coach b{color:var(--accent);}
+.item{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+  padding:10px 0; border-bottom:1px solid var(--border); font-size:14px;}
+.item:last-child{border-bottom:none;}
+.item .del{color:var(--red); font-size:18px; background:none; border:none; width:auto;
+  padding:0 4px; margin:0; font-weight:400;}
+.muted{color:var(--dim); font-size:13px;}
+nav{position:fixed; bottom:0; left:0; right:0; display:flex; background:rgba(13,17,23,.95);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--border); padding-bottom:env(safe-area-inset-bottom); z-index:20;}
+nav button{flex:1; background:none; color:var(--dim); border:none; border-radius:0;
+  padding:10px 0 8px; margin:0; font-size:11px; font-weight:600; display:flex;
+  flex-direction:column; align-items:center; gap:3px;}
+nav button svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8;}
+nav button.active{color:var(--accent);}
+.tab{display:none;}
+.tab.active{display:block;}
+.notice{border-left:3px solid var(--warn); padding:10px 12px; background:rgba(210,153,34,.08);
+  border-radius:0 10px 10px 0; font-size:14px; line-height:1.5; margin-bottom:12px;}
+.notice.calm{border-color:var(--accent2); background:rgba(88,166,255,.07);}
+.notice.alert{border-color:var(--red); background:rgba(248,81,73,.07);}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stat{background:var(--card2); border-radius:10px; padding:10px 12px;}
+.stat .v{font-size:20px; font-weight:800;}
+.stat .l{font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px;}
+svg.chart{width:100%; height:130px; display:block;}
+.foodrow{font-size:13px; color:var(--dim); margin-top:2px;}
+details{margin-top:8px;}
+summary{font-size:13px; color:var(--accent2); cursor:pointer;}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:90px; background:var(--card2);
+  border:1px solid var(--border); padding:10px 18px; border-radius:12px; font-size:14px;
+  z-index:50; opacity:0; transition:opacity .3s; pointer-events:none; max-width:85%;}
+.toast.show{opacity:1;}
+h3.sec{font-size:14px; margin:16px 0 6px; color:var(--text);}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Shred Coach</h1>
+  <span class="date" id="hdrDate"></span>
+</header>
+
+<main>
+  <!-- ============ TODAY ============ -->
+  <div class="tab active" id="tab-today">
+    <div id="circuitBreakerSlot"></div>
+    <div id="calibrationSlot"></div>
+
+    <div class="card" id="checkinCard">
+      <h2>Morning check-in <span class="chip blue" id="checkinChip" style="display:none">Done ✓</span></h2>
+      <div id="checkinForm">
+        <div class="row">
+          <div><label>Recovery %</label><input type="number" id="ciRecovery" inputmode="numeric" placeholder="e.g. 67"></div>
+          <div><label>HRV (ms)</label><input type="number" id="ciHrv" inputmode="numeric" placeholder="e.g. 85"></div>
+        </div>
+        <div class="row">
+          <div><label>Resting HR</label><input type="number" id="ciRhr" inputmode="numeric" placeholder="e.g. 52"></div>
+          <div><label>Sleep (hrs)</label><input type="number" id="ciSleep" inputmode="decimal" step="0.1" placeholder="e.g. 7.5"></div>
+        </div>
+        <label>How do you feel? (optional)</label>
+        <input type="text" id="ciFeel" placeholder="tired / good / sore legs...">
+        <button onclick="saveCheckin()">Save check-in</button>
+      </div>
+      <div id="checkinDone" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h2>Today's plan <span id="planChip"></span></h2>
+      <div id="planBody"><p class="muted">Log a morning check-in and a weight to unlock the full plan. You'll still get targets below.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Intake so far</h2>
+      <div id="intakeBody"></div>
+    </div>
+
+    <div class="card">
+      <h2>What to eat next</h2>
+      <div id="eatNextBody"></div>
+    </div>
+
+    <div class="card">
+      <h2>Coach note</h2>
+      <div class="coach" id="coachNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>Morning weight</h2>
+      <div class="row" style="align-items:flex-end">
+        <div><label>Weight (lbs)</label><input type="number" id="wtInput" inputmode="decimal" step="0.1" placeholder="e.g. 169.4"></div>
+        <div style="flex:0 0 90px"><button class="secondary" style="margin-top:0" onclick="saveWeight()">Save</button></div>
+      </div>
+      <div class="muted" id="wtToday" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- ============ LOG ============ -->
+  <div class="tab" id="tab-log">
+    <div class="card">
+      <h2>Log food</h2>
+      <textarea id="foodInput" placeholder="e.g. 6 eggs, 2 bacon, slice of toast"></textarea>
+      <button onclick="logFood()">Estimate &amp; log</button>
+      <p class="muted" style="margin-bottom:0">Plain English. Your staples (loaded Creami, protein pizza, Fairlife...) are pre-loaded so repeats estimate identically.</p>
+    </div>
+    <div class="card">
+      <h2>Log activity</h2>
+      <textarea id="actInput" placeholder="e.g. 45 min zone 2 ride, core, 20 min sauna"></textarea>
+      <button class="secondary" onclick="logActivity()">Log activity</button>
+    </div>
+    <div class="card">
+      <h2>Today's food</h2>
+      <div id="foodList"></div>
+    </div>
+    <div class="card">
+      <h2>Today's activity</h2>
+      <div id="actList"></div>
+    </div>
+  </div>
+
+  <!-- ============ TRENDS ============ -->
+  <div class="tab" id="tab-trends">
+    <div class="card">
+      <h2>Weight — 7-day trend is what counts</h2>
+      <div id="wtChart"></div>
+      <div class="grid2" id="wtStats" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>Recovery</h2>
+      <div id="recChart"></div>
+    </div>
+    <div class="card">
+      <h2>Consistency (last 14 days)</h2>
+      <div class="grid2" id="consStats"></div>
+      <p class="muted" style="margin-bottom:0">This is where the real signal lives. Protein hit + honest logging beats any single perfect day.</p>
+    </div>
+  </div>
+
+  <!-- ============ FOODS ============ -->
+  <div class="tab" id="tab-foods">
+    <div class="card">
+      <h2>Add a known food</h2>
+      <label>Name (and aliases, comma-separated)</label>
+      <input id="kfName" placeholder="e.g. mom's chicken bowl">
+      <div class="row">
+        <div><label>Unit</label><input id="kfUnit" placeholder="serving"></div>
+        <div><label>Calories</label><input id="kfKcal" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>Protein g</label><input id="kfP" type="number" inputmode="numeric"></div>
+        <div><label>Carbs g</label><input id="kfC" type="number" inputmode="numeric"></div>
+        <div><label>Fat g</label><input id="kfF" type="number" inputmode="numeric"></div>
+      </div>
+      <button class="secondary" onclick="addKnownFood()">Add food</button>
+    </div>
+    <div class="card">
+      <h2>Known foods</h2>
+      <div id="kfList"></div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="tab" id="tab-settings">
+    <div class="card">
+      <h2>Profile</h2>
+      <div class="row">
+        <div><label>Age</label><input id="sAge" type="number" inputmode="numeric"></div>
+        <div><label>Height (in)</label><input id="sHeight" type="number" inputmode="decimal"></div>
+      </div>
+      <div class="row">
+        <div><label>Current wt (lb)</label><input id="sWeight" type="number" inputmode="decimal"></div>
+        <div><label>Max HR</label><input id="sMaxHr" type="number" inputmode="numeric"></div>
+      </div>
+      <label>Estimated body fat % (be honest, rough is fine)</label>
+      <input id="sBf" type="number" inputmode="decimal" step="0.5">
+      <button onclick="saveSettings()">Save profile</button>
+    </div>
+    <div class="card">
+      <h2>The floors (not editable — by design)</h2>
+      <div class="coach" id="floorsInfo"></div>
+    </div>
+    <div class="card">
+      <h2>Data</h2>
+      <button class="secondary" onclick="exportData()">Export backup (JSON)</button>
+      <label style="margin-top:14px">Import backup</label>
+      <textarea id="importBox" placeholder="Paste exported JSON here"></textarea>
+      <button class="secondary" onclick="importData()">Import</button>
+      <p class="muted">Data lives on this phone only. Export a backup weekly — if you ever delete the app or clear Safari data, this is your history.</p>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button id="nav-today" class="active" onclick="showTab('today')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Today</button>
+  <button id="nav-log" onclick="showTab('log')">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log</button>
+  <button id="nav-trends" onclick="showTab('trends')">
+    <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trends</button>
+  <button id="nav-foods" onclick="showTab('foods')">
+    <svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6-2 8h4c0-2 0-6-2-8zM17 11v10"/></svg>Foods</button>
+  <button id="nav-settings" onclick="showTab('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.5h4l.4-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5A7 7 0 0 0 19 12z"/></svg>Settings</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="guardrails.js"></script>
+<script src="foods.js"></script>
+<script src="coach.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
